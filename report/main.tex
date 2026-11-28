@@ -104,6 +104,8 @@ half the RK4 step so each stage reads an exact table sample.
 Let \(e=R_z(\psi)^\top(p-p^\ast)\),
 \(\tilde\eta=\eta-\eta_{\mathrm{ff}}\) with wrapped differences,
 \(\epsilon=[e;\tilde\psi]\), and \(\dot\xi=\epsilon\).
+The 10 November project statement augments the twelve flight
+states with three position integrals and one heading integral.
 The state is \(x=[\xi;e;\dot e;\tilde\eta;\dot{\tilde\eta}]
 \in\rr^{16}\) and \(u_\ell=[\delta T;n_\ell]\).
 Let \(E\) select \([e;\tilde\psi]\) from the final 12 states
@@ -178,7 +180,9 @@ d e/dt&=R_z(\psi)^\top(\dot p_{\rm fb}-v^\ast)-\dot\psi S(\e)e,\\
 \dot{\tilde\eta}&=Q\omega-\dot\eta_{\rm ff}.
 \end{align}
 Ideal feedback has \(\dot p_{\rm fb}=v\). Estimated feedback
-uses \(\dot{\hat p}\) here and \(\hat v\) in \(\chi\).
+uses \(\dot{\hat p}\) here, including the innovation correction,
+so \(d e/dt\) differentiates the estimated position error.
+It uses \(\hat v\) in \(\chi\) for the acceleration proxy.
 The filter uses \(\varepsilon_d=\dirtyEps\) s.
 The four input-integrator limits, measured about hover,
 are \([-mg;-n_{\max}]\) and \([24-mg;n_{\max}]\).
@@ -275,9 +279,17 @@ integrators, derivative filter and observer.
 Its largest real eigenvalue is \(\poleGood\) s\(^{-1}\)
 in RTK and \(\poleBad\) s\(^{-1}\) when degraded, over
 still-air hover headings \(0,90,180^\circ\).
+\ifdefined\mismatchPoleGood
+Across true mass \(\{1,1.2\}m\) and drag \(\{0.8,1,1.2\}k_d\),
+the worst mismatched values are \(\mismatchPoleGood\) and
+\(\mismatchPoleBad\) s\(^{-1}\), respectively. At each trim
+\(w_1=(m_{\rm true}-m)g\) and
+\(\hat d_z=(m_{\rm true}/m-1)g\).
+\fi
 The uncoupled bonus smoother contributes stable poles at
 \(-1\) s\(^{-1}\) with disturbance feed-forward disabled.
-The nonlinear trials test switching, actuator limits and delay.
+These local tests use zero delay. Nonlinear trials cover delay,
+switching and actuator limits.
 
 \begin{figure}[!ht]
 \centering
@@ -302,8 +314,14 @@ The controller also accepts ideal-state feedback.}
 The \(62\) s mission uses a \texttt{From Workspace} table,
 explicit continuous integrators and MATLAB Function blocks.
 The solver is fixed-step \texttt{ode4} at \(1\) ms.
-Sensors and gusts use paired seeded Band-Limited White Noise
-sources. The batch is \texttt{\batchId}.
+\ifdefined\tuneSelectedDist
+RTK and degraded GNSS use separate seeded Band-Limited White
+Noise blocks. Paired runs reuse the same seeds for each source.
+\else
+Both GNSS modes use the same noise realization, scaled to the
+corresponding spectral intensity. Gust and sensor seeds are fixed.
+\fi
+The batch is \texttt{\batchId}.
 Each feedback mode is run in still air, mean wind plus gusts,
 degraded RTK at \(30\)--\(35\) s, and under two model uncertainty
 conditions. Both uncertain runs use \(+20\%\) mass,
@@ -359,9 +377,20 @@ Time is in s and overshoot is in percent.}
 
 \subsection{Estimator tuning and mission validation}
 The measurement intensity follows the specified hardware noise.
-The process scales allow deviations in the acceleration input
-and set the rate at which the disturbance adapts.
-The chosen point is evaluated on the degraded-fix transient.
+\ifdefined\tuneSelectedDist
+The paired wind and degraded-fix missions vary one process
+scale at a time with fixed sensor and gust seeds. Halving
+\(q_a\) gives \(\tuneLowQaPeak\) m peak tracking error during
+the degraded-fix mission. Doubling it gives
+\(\tuneHighQaTilt^\circ\) peak tilt. Halving and doubling
+\(q_d\) give \(\tuneLowQdDist\) and \(\tuneHighQdDist\) m/s\(^2\)
+wind disturbance RMS. The flight setting gives
+\(\tuneSelectedDist\) m/s\(^2\) and \(\rtkPeak\) m peak
+tracking error in the degraded-fix mission.
+\else
+The process scales allow acceleration input errors and set the
+rate at which the disturbance estimate adapts.
+\fi
 
 For the degraded-fix mission, aggregate per-axis
 \(\pm3\sigma\) coverage across \(p,v,d\) is \(\goodCov\%\)

@@ -4,7 +4,7 @@ A MATLAB/Simulink implementation of a 62-second inspection flight with take-off,
 
 ![Reference, true and estimated trajectory in wind](report/figs/traj3d.png)
 
-[Six-page report](report/main.pdf) | [3D animation](results/full_20261126_162018/mission_anim.mp4) | [Experiment metrics](results/full_20261126_162018/metrics.json)
+[Simulation results and all figures](results/full_20261129_035409/README.md) | [IEEE report](report/main.pdf) | [3D animation](results/full_20261129_035409/mission_anim.mp4) | [Experiment metrics](results/full_20261129_035409/metrics.json)
 
 ## Results
 
@@ -12,9 +12,9 @@ A MATLAB/Simulink implementation of a 62-second inspection flight with take-off,
 | --- | ---: | ---: |
 | Nominal | 0.026 m | 0.067 m |
 | Wind and gusts | 0.119 m | 0.301 m |
-| Five seconds of RTK degradation | 0.174 m | 0.685 m |
+| Five seconds of RTK degradation | 0.165 m | 0.700 m |
 
-All 10 required cases met the thrust, torque and 0.61 rad tilt limits. The largest tilt was 26.8 degrees. In the bonus test with five seconds of complete GNSS loss, the recovery peak was 43.4 degrees.
+All 10 required cases met the thrust, torque and 0.61 rad tilt limits. The largest tilt was 23.5°. In the bonus test with five seconds of complete GNSS loss, the peak was 43.4°.
 
 ## Run locally
 
@@ -23,7 +23,7 @@ Use MATLAB R2025b, Simulink, Stateflow and Control System Toolbox. Place quad_ar
     main('quick')   % Design checks and two representative cases
     main('full')    % All experiments, report figures and the animation
 
-The simulation builds the completed model at simulink/quad_arch.slx. Each invocation writes to a new folder under results/. Compile report/main.tex after a full run to rebuild the paper.
+The simulation builds the completed model at simulink/quad_arch.slx. Each invocation writes to a new folder under `results/`. A full run saves the machine-readable metrics, 5 Hz CSV previews for all core cases, solver-resolution MAT files and the animation. Compile report/main.tex after a full run to rebuild the paper.
 
 ## Read the code
 

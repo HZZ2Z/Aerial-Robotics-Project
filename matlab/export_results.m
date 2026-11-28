@@ -7,13 +7,17 @@ P = S.P;
 M = S.mdl;
 J = struct('execution_id',S.eid,'matlab',version('-release'),'solver','ode4', ...
     'seed_dev',P.noise.seed_base,'parameters',P,'A',S.A,'B',S.B, ...
-    'K',{S.Ks},'kf',M,'hover_decay',reshape(max(real(S.poles),[],1),2,[]), ...
-    'hover_real',real(S.poles),'hover_imag',imag(S.poles));
+    'K',{S.Ks},'kf',M,'hover_decay',reshape(max(real(S.poles(:,:,:,1)),[],1),2,[]), ...
+    'hover_real',real(S.poles),'hover_imag',imag(S.poles), ...
+    'hover_stability',S.hoverCases,'kf_tuning',S.filterSweep);
 J.kf = rmfield(J.kf,{'poles_g','poles_b'});
+traceDir = fullfile(d,'core_traces');
+if ~isfolder(traceDir), mkdir(traceDir); end
 for k = 1:numel(S.T)
     c = S.T(k);
     J.core(k) = struct('case_id',c.case_id,'feedback',c.mode,'case',c.scen, ...
         'seed',c.seed,'opts',c.o.opts,'metrics',c.M);
+    write_core_trace(fullfile(traceDir,[c.case_id '.csv']),c.o);
 end
 for r = 1:numel(S.cl)
     C = S.cl(r);
@@ -63,10 +67,17 @@ macro(f,'hoverOn','%.4f',J.hover.on.hov_off_norm);
 macro(f,'hoverOff','%.4f',J.hover.off.hov_off_norm);
 macro(f,'poleGood','%.3f',max(J.hover_decay(2,:)));
 macro(f,'poleBad','%.3f',max(J.hover_decay(1,:)));
+macro(f,'mismatchPoleGood','%.3f',max([S.hoverCases(2:end).rtk]));
+macro(f,'mismatchPoleBad','%.3f',max([S.hoverCases(2:end).degraded]));
 macro(f,'flightRho','%g',P.lqr.flight_rho);
 macro(f,'dirtyEps','%.3f',P.lqr.eps_d);
 macro(f,'processA','%g',P.kf.qa);
 macro(f,'processD','%g',P.kf.qd);
+macro(f,'tuneLowQaPeak','%.3f',S.filterSweep(2).degraded_tracking_peak);
+macro(f,'tuneHighQaTilt','%.1f',S.filterSweep(3).degraded_max_tilt_deg);
+macro(f,'tuneLowQdDist','%.3f',S.filterSweep(4).wind_disturbance_rms);
+macro(f,'tuneHighQdDist','%.3f',S.filterSweep(5).wind_disturbance_rms);
+macro(f,'tuneSelectedDist','%.3f',S.filterSweep(1).wind_disturbance_rms);
 macro(f,'goodCov','%.2f',100*R.cov3.good.frac);
 macro(f,'badCov','%.2f',100*R.cov3.degraded.frac);
 macro(f,'goodInnovation','(%+.3f,%+.3f,%+.3f)',R.innov.good.mean);
@@ -136,6 +147,24 @@ fprintf(f,'Degraded & $x,y$ & %.3f, %.3f, %.3f \\\\\n',M.Lb([1 4 7],1));
 fprintf(f,' & $z$ & %.3f, %.3f, %.3f \\\\\n',M.Lb([3 6 9],3));
 table_end(f);
 fprintf('Metrics and gains exported: %s\n',d);
+end
+
+function write_core_trace(path,o)
+% Keep the plots and metrics at solver resolution and export a 5 Hz preview.
+step = max(1,round(0.2/o.opts.dt));
+k = unique([1:step:numel(o.t),numel(o.t)]);
+ref = o.ref(k,1:3);
+position = o.p(k,:);
+tilt = acosd(min(1,max(-1,o.R(k,9))));
+trackingError = vecnorm(position-ref,2,2);
+data = [o.t(k),ref,position,o.kf(k,1:3),trackingError,tilt,o.Tn(k,:),o.fix(k)];
+fid = fopen(path,'w');
+assert(fid >= 0,'Unable to open %s',path);
+closeFile = onCleanup(@() fclose(fid));
+fprintf(fid,['time_s,ref_x_m,ref_y_m,ref_z_m,true_x_m,true_y_m,true_z_m,' ...
+    'est_x_m,est_y_m,est_z_m,tracking_error_m,tilt_deg,thrust_N,' ...
+    'roll_torque_Nm,pitch_torque_Nm,yaw_torque_Nm,gnss_fix\n']);
+fprintf(fid,[repmat('%.6f,',1,size(data,2)-1) '%d\n'],data.');
 end
 
 function macro(f,name,fmt,data)

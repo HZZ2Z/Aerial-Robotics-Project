@@ -44,6 +44,7 @@ P.noise.seed_wind = 21;            % 各通道种子偏移（x/y/z 分别为 +0,
 P.noise.seed_ahrs = 31;
 P.noise.seed_gyro = 41;
 P.noise.seed_gnss = 51;
+P.noise.seed_gnss_deg = 61;
 
 % --- 任务轨迹参数（NED 北东地坐标系：高度 h 对应 z* = -h） ---
 P.mis.h     = 2;        % 巡航高度 [m]

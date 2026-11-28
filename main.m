@@ -28,7 +28,7 @@ P = params();
 flightIndex = find(P.lqr.rhos == P.lqr.flight_rho,1);       % 选取默认飞行权重 rho = 10 对应的增益
 K = gains{flightIndex};
 [~,~,~,~,~,~,~,filter] = kf_design(P);                      % 9 维稳态连续时间卡尔曼滤波器设计
-hoverPoles = course_hover_stability(P,K,filter);            % 31 维输出反馈全闭环悬停稳定性校验
+[hoverPoles, hoverCases] = course_hover_stability(P,K,filter); % 31 维输出反馈全闭环悬停稳定性校验
 
 %% 2. Teacher's Simulink model and core flight cases (构建 Simulink 模型并运行核心飞行工况)
 build_course_model(P);
@@ -44,11 +44,13 @@ assert(all(arrayfun(@(c) c.M.tilt_max,cases) <= P.tiltmax), ...
 %% 3. Comparisons and bonus experiments (对比实验与 Bonus 附加实验)
 [rho, hover, exactQ, approxQ, feedforward, noFix, halfStep, holdout] = ...
     run_experiments(P,K,gains,filter,batchId,cases);
+filterSweep = tune_course_filter(P,K,cases);
 
 %% 4. Report tables, figures and animation (导出实验数据、生成论文图表与 3D 飞行动画)
 S = struct('eid',batchId,'P',P,'Ks',{gains},'cl',design,'mdl',filter,'T',cases, ...
     'rho',{rho},'hov',hover,'qex',exactQ,'qap',approxQ,'ff',feedforward,'nf',noFix, ...
-    'dt2',halfStep,'holdout',holdout,'A',A,'B',B,'poles',hoverPoles,'selected',flightIndex);
+    'dt2',halfStep,'holdout',holdout,'A',A,'B',B,'poles',hoverPoles, ...
+    'hoverCases',hoverCases,'filterSweep',filterSweep,'selected',flightIndex);
 save(fullfile(root,'results',batchId,'batch.mat'),'S','-v7.3');
 export_results(S);
 make_figures(S);

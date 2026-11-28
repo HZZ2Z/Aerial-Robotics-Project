@@ -1,7 +1,5 @@
 function mdl = build_course_model(P)
-%BUILD_COURSE_MODEL 基于课程提供的 quad_arch.slx 模板，通过脚本自动装配完整的 Simulink 闭环模型。
-%   包含：注入各 MATLAB Function 模块代码、设置传感器/阵风噪声种子与功率谱密度、
-%   插入执行器输入延迟、添加 Bonus 风扰平滑前馈通道，以及配置信号记录与 ode4 求解器。
+%BUILD_COURSE_MODEL Complete the supplied model from its original block layout.
 root = fileparts(fileparts(mfilename('fullpath')));
 kit = fullfile(root, 'simulink', 'student_kit');
 addpath(kit);
@@ -9,8 +7,6 @@ mdl = 'quad_arch';
 if bdIsLoaded(mdl), close_system(mdl, 0); end
 load_system(fullfile(kit, [mdl '.slx']));
 set_param(mdl, 'InitFcn', '');
-
-% 1) 向控制器、卡尔曼滤波器、GNSS 接收机与刚体动力学模块注入 MATLAB 代码
 
 chart(mdl, 'Controller/D law', [
     "function [w_dot,z_dot] = d_law(meas,x,pvd_hat,ref,z,P)"
@@ -25,14 +21,15 @@ chart(mdl, 'Kalman filter/Filter equation', [
     "function [xh_dot,pvd_hat] = filter_eq(xh,T,meas,y,fix,P)"
     "[xh_dot,pvd_hat] = course_filter(xh,T,meas,y,fix,P);"
     "end"]);
+gnss = [mdl '/RTK GNSS'];
 chart(mdl, 'RTK GNSS/Receiver', [
-    "function [y,fix] = receiver(x,t,n,P)"
+    "function [y,fix] = receiver(x,t,n,n_deg,P)"
     "if t < P.deg_t0 || t >= P.deg_t1"
     "    fix = 1; y = x(1:3) + n(:);"
     "elseif P.no_fix"
     "    fix = -1; y = zeros(3,1);"
     "else"
-    "    fix = 0; y = x(1:3) + n(:).*sqrt(P.r_gnss_deg./P.r_gnss);"
+    "    fix = 0; y = x(1:3) + n_deg(:);"
     "end"
     "end"]);
 chart(mdl, 'Quadrotor/Rigid-body model', [
@@ -42,7 +39,10 @@ chart(mdl, 'Quadrotor/Rigid-body model', [
 
 set_param([mdl '/AHRS + gyros/AHRS noise'], 'seed', 'P.seed_ahrs');
 set_param([mdl '/AHRS + gyros/Gyro noise'], 'seed', 'P.seed_gyro');
-set_param([mdl '/RTK GNSS/GNSS noise'], 'seed', 'P.seed_gnss');
+set_param([gnss '/GNSS noise'], 'Name', 'RTK noise', 'seed', 'P.seed_gnss');
+add_block([gnss '/RTK noise'], [gnss '/Degraded GNSS noise'], ...
+    'Position', [80 210 120 250], 'Cov', 'P.r_gnss_deg''', 'seed', 'P.seed_gnss_deg');
+add_line(gnss, 'Degraded GNSS noise/1', 'Receiver/4', 'autorouting', 'on');
 set_param([mdl '/Wind/White noise'], 'seed', 'P.seed_wind', ...
     'Cov', 'P.gust_on*2*P.gust_sd^2/P.gust_tau*[1 1 1]');
 

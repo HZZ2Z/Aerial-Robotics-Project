@@ -30,7 +30,7 @@ out.R = rotation_rows(out.eta);
 Rmeas = rotation_rows(out.eta_meas);
 
 % 2) 分解物理扰动真值: d_model = a_true - ua_ideal（含风阻、质量误差与执行器延迟）
-out.d_wind = -P.kd/C.m_true*(out.v-out.vw);
+out.d_wind = -C.kd_true/C.m_true*(out.v-out.vw);
 ge3 = [0 0 P.g];
 out.a_true = -out.Tn(:,1)/C.m_true.*out.R(:,7:9) + ge3 + out.d_wind;
 out.ua_ideal = -out.T_model/P.m.*out.R(:,7:9) + ge3;

@@ -12,7 +12,7 @@ A = [zeros(4), E; zeros(12,4), Ap];
 B = [zeros(4); Bp];
 
 % 使用中心差分数值雅可比与解析矩阵对比，并校验可控性矩阵是否满秩 (16/16)
-plant = struct('m_true',P.m,'J_true',P.J,'g',P.g,'kd',P.kd);
+plant = struct('m_true',P.m,'J_true',P.J,'g',P.g,'kd_true',P.kd);
 J = course_jacobian(@rate, zeros(20,1));
 assert(norm(J-[A B],inf) < 1e-6, 'Hover blocks differ from the nonlinear Jacobian.');
 r = rank(ctrb(A,B));

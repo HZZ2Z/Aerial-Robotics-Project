@@ -17,6 +17,7 @@ if strcmp(P.mis.mode, 'mission')
 end
 
 % 扩展实验模式（如 q_maneuver / hover_validation）：调用 gen_ref 并数值求导前馈倾角速率/加速度
+t = (0:h:tfinal)';
 REF = zeros(numel(t),19);
 REF(:,1) = t;
 for k = 1:numel(t)
