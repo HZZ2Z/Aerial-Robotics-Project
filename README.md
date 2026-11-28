@@ -18,10 +18,15 @@ All 10 required cases met the thrust, torque and 0.61 rad tilt limits. The large
 
 ## Run locally
 
-Use MATLAB R2025b, Simulink, Stateflow and Control System Toolbox. Place quad_arch.slx, mission_reference.m and euler_R.m from your instructor's student kit in simulink/student_kit/. Open the repository folder in MATLAB and run:
+Use MATLAB R2025b, Simulink, Stateflow and Control System Toolbox. Place quad_arch.slx, mission_reference.m and euler_R.m from the updated 27 November student kit in simulink/student_kit/. Open the repository folder in MATLAB and run:
 
     main('quick')   % Design checks and two representative cases
-    main('full')    % All experiments, report figures and the animation
+    main('full')    % Validated tuning, report figures, and the animation
+    main('full',[]) % Revised course-reference baseline
+    addpath('matlab/experiments');
+    compare_rtk_altitude   % Paired optimization and independent validation
+
+The current code uses the revised course controller and the kit's 2.5 ms fixed step. The GIF and results linked above are from the earlier published batch. The comparison command saves its decision, per-seed metrics and plots in a new folder under `results/`. A selected configuration can be replayed with `main('full',[qa qd rho altitudeScale])` using the `selected` row in its `summary.json`.
 
 The simulation builds the completed model at simulink/quad_arch.slx. Each invocation writes to a new folder under `results/`. A full run saves the machine-readable metrics, 5 Hz CSV previews for all core cases, solver-resolution MAT files and the animation. Compile report/main.tex after a full run to rebuild the paper.
 

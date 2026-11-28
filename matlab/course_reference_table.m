@@ -9,7 +9,7 @@ if strcmp(P.mis.mode, 'mission')
         r = mission_reference(h, P.g);
         assert(abs(r.t(end)-P.sim.tfinal) <= h, 'Mission duration and teacher reference differ.');
         cacheRef = [r.t, r.p, r.v, r.a, r.psi, r.psid, r.psidd, ...
-                    r.att_ff, r.att_ff_d, r.att_ff_dd];
+                    r.att_req, r.att_req_d, r.att_req_dd];
         cacheKey = key;
     end
     REF = cacheRef(cacheRef(:,1) <= tfinal+eps(tfinal), :);

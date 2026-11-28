@@ -60,7 +60,7 @@ for w = [1 5]
         'execution_id', eid, 'case_id', sprintf('nofix%ds', w)));
 end
 
-% step-size sensitivity: same source noise, half step (core est_wind = dt 1 ms)
+% step-size sensitivity: same source noise, half the core step
 dt2 = run_closed(P, K, estimated, mdl, ...
     struct('wind_mode', 'mean_gust', 'dt', P.sim.dt/2, ...
     'execution_id', eid, 'case_id', 'est_wind_dt05'));

@@ -40,7 +40,7 @@ function sd = rate(s,fix,ref,C)
 x = s(1:12); w = s(13:16); z = s(17:22); xh = s(23:31);
 meas = x(7:12);
 u = course_actuation(meas,x,w,ref,C);
-[hd,feedback] = course_filter(xh,u(1),meas,x(1:3),fix,C);
-[wd,zd] = course_d_law(meas,x,feedback,ref,z,C);
+hd = course_filter(xh,u(1),meas,x(1:3),fix,C);
+[wd,zd] = course_d_law(meas,x,xh,ref,z,C);
 sd = [course_plant_rate(x,u,zeros(3,1),C); wd; zd; hd];
 end

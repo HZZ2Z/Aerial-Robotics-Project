@@ -11,9 +11,9 @@ if P.ff_wind
     dhdd = Rt*d(7:8) - 2*ref(11)*G*dhd - ref(12)*G*dh + ref(11)^2*dh;
     % 水平扰动加速度通过重力倒数映射为前馈滚转/俯仰倾角增量及其角速率、角加速度增量
     correction = [0, -1; 1, 0]/P.g;
-    ref(9) = ref(9) - d(3);                    % 垂直方向扰动直接抵消参考垂直加速度
-    ref(13:14) = ref(13:14) + correction*dh;   % 叠加前馈姿态角
-    ref(15:16) = ref(15:16) + correction*dhd;  % 叠加前馈姿态角速率
-    ref(17:18) = ref(17:18) + correction*dhdd; % 叠加前馈姿态角加速度
+    ref(9) = -d(3);
+    ref(13:14) = correction*dh;
+    ref(15:16) = correction*dhd;
+    ref(17:18) = correction*dhdd;
 end
 end

@@ -3,6 +3,8 @@
 \DeclareFontShape{OMX}{cmex}{m}{n}{<-> cmex10}{}
 \usetikzlibrary{arrows.meta,positioning}
 \input{metrics_macros.tex}
+\providecommand{\altitudeScale}{0.15}
+\providecommand{\solverStepMs}{2.5}
 \newcommand{\e}{\mathbf e_3}
 \newcommand{\rr}{\mathbb R}
 \newcommand{\pfig}[2]{\begin{figure}[!ht]\centering
@@ -102,7 +104,7 @@ half the RK4 step so each stage reads an exact table sample.
 \clearpage
 \subsection{Hover linearization}
 Let \(e=R_z(\psi)^\top(p-p^\ast)\),
-\(\tilde\eta=\eta-\eta_{\mathrm{ff}}\) with wrapped differences,
+\(\tilde\eta=\eta-[0,0,\psi^\ast]^\top\) with wrapped heading,
 \(\epsilon=[e;\tilde\psi]\), and \(\dot\xi=\epsilon\).
 The 10 November project statement augments the twelve flight
 states with three position integrals and one heading integral.
@@ -112,14 +114,15 @@ Let \(E\) select \([e;\tilde\psi]\) from the final 12 states
 and \(G=gS(\e)\). The hover equations are
 \begin{align}
 A_h&=\begin{bmatrix}
-0&I_3&0&0\\0&-(k_d/m)I_3&G&0\\0&0&0&I_3\\0&0&0&0
+0&I_3&0&0\\0&0&G&0\\0&0&0&I_3\\0&0&0&0
 \end{bmatrix},\\
 B_h&=\begin{bmatrix}0&0\\-\e/m&0\\0&0\\0&J^{-1}\end{bmatrix},\\
 A&=\begin{bmatrix}0&E\\0&A_h\end{bmatrix},&
 B&=\begin{bmatrix}0\\B_h\end{bmatrix}.
 \end{align}
-Numerical differentiation checks these blocks against the
-nonlinear model. The controllability rank is \(16\).
+The design treats drag as a disturbance. Including its velocity
+Jacobian recovers the nonlinear hover Jacobian. The
+controllability rank is \(16\).
 
 \section{Controller Design}
 \subsection{Exact angular dynamics}
@@ -142,23 +145,23 @@ Q_\theta&=\begin{bmatrix}0&sb^2&cb^2\\0&0&0\\0&sab&cab\end{bmatrix}.
 The torque and thrust laws are
 \begin{align}
 n&=JQ^{-1}(\ddot\eta_c-\dot Q\omega)+\omega\times J\omega,\\
-T&=\frac{m(g-a_z^\ast)+w_1}{\cos\phi\cos\theta}
+T&=\frac{mg+w_1}{\cos\phi\cos\theta}
 \end{align}
 in the upright operating range, with
 \(\dot Q=Q_\phi\dot\phi+Q_\theta\dot\theta\) and
-\(\ddot\eta_c=\ddot\eta_{\mathrm{ff}}+J^{-1}w_{2:4}\).
-The teacher reference uses small-angle roll--pitch feed-forward
-\(\phi_{\rm ff}=a^\ast_{h,y}/g,\ \theta_{\rm ff}=-a^\ast_{h,x}/g\)
-with \(a^\ast_h=R_z(\psi^\ast)^\top a^\ast\).
+\(\ddot\eta_c=J^{-1}w_{2:4}\).
+The input integrators build the trim and the tilt required by
+the mission. The reference table also supplies required tilt
+for analysis.
 Final clipping applies the physical actuator limits.
 
 \subsection{Bryson LQR}
 The continuous Riccati solution yields
 \(K=R_u^{-1}B^\top P_c\) and \(u_\ell=-Kx\) \cite{anderson}.
 The respective maximum scales for the five state blocks are
-\((0.5,0.5,0.5,\pi/9)\), \((1,1,1)\), \((1,1,1)\),
-\((\pi/9,\pi/9,\pi/9)\) and \((1,1,1)\).
-With \(s_u=(6,0.5,0.5,0.1)\), the actual weights are
+\((0.3,0.3,0.3,0.2)\), \((0.2,0.2,\altitudeScale)\),
+\((0.5,0.5,0.5)\), \((0.3,0.3,0.1)\), and \((1.5,1.5,0.5)\).
+With \(s_u=(4.8,0.225,0.225,0.078)\), the actual weights are
 \(Q_c=\mathrm{diag}(s_x^{-2})\) and
 \(R_u=\rho\,\mathrm{diag}(s_u^{-2})\).
 The lateral chains couple position with the respective roll
@@ -177,12 +180,11 @@ feedback and \(z\) the low-pass state. The D law uses
 With \(\dot\psi\) from the gyro and Euler mapping,
 \begin{align}
 d e/dt&=R_z(\psi)^\top(\dot p_{\rm fb}-v^\ast)-\dot\psi S(\e)e,\\
-\dot{\tilde\eta}&=Q\omega-\dot\eta_{\rm ff}.
+\dot{\tilde\eta}&=Q\omega-[0,0,\dot\psi^\ast]^\top.
 \end{align}
-Ideal feedback has \(\dot p_{\rm fb}=v\). Estimated feedback
-uses \(\dot{\hat p}\) here, including the innovation correction,
-so \(d e/dt\) differentiates the estimated position error.
-It uses \(\hat v\) in \(\chi\) for the acceleration proxy.
+Ideal feedback uses \(v\). Estimated feedback uses \(\hat v\)
+in both position-error rate terms. The controller limits \(e_i\)
+and \(\dot e_i\) to magnitudes of \(1\) m and \(2\) m/s.
 The filter uses \(\varepsilon_d=\dirtyEps\) s.
 The four input-integrator limits, measured about hover,
 are \([-mg;-n_{\max}]\) and \([24-mg;n_{\max}]\).
@@ -210,7 +212,7 @@ six additional dynamics.
 \draw[arr] ([xshift=1mm]z.north)--([xshift=1mm]d.south);
 \end{tikzpicture}
 \caption{Controller subsystem. The force laws also receive
-attitude, rates and the feed-forward reference.}
+attitude and rates.}
 \end{figure}
 \pfig{lqr}{LQR pole locations, selected gain magnitude and normalized
 step recovery.}
@@ -240,7 +242,7 @@ The Riccati gain is \(L=P_\infty C_f^\top R_f^{-1}\)
 \(R_b=\mathrm{diag}(0.005,0.005,0.020)\) in m\(^2\)s.
 The status flag selects the healthy or degraded gain.
 Complete GNSS loss disables correction.
-The first three state equations supply \(\dot{\hat p}\).
+The integrated estimates supply \(\hat p\) and \(\hat v\) to the controller.
 
 \begin{table}[!ht]
 \centering
@@ -313,7 +315,7 @@ The controller also accepts ideal-state feedback.}
 \subsection{Core conditions and metrics}
 The \(62\) s mission uses a \texttt{From Workspace} table,
 explicit continuous integrators and MATLAB Function blocks.
-The solver is fixed-step \texttt{ode4} at \(1\) ms.
+The solver is fixed-step \texttt{ode4} at \(\solverStepMs\) ms.
 \ifdefined\tuneSelectedDist
 RTK and degraded GNSS use separate seeded Band-Limited White
 Noise blocks. Paired runs reuse the same seeds for each source.
@@ -331,7 +333,7 @@ The table compares three-dimensional tracking RMS,
 peak error, norm of mean position error in the interior
 of the final hover, RMS estimation error in \(p/v/d\), maximum
 tilt and control effort. The effort is the RMS norm of
-\([(T-mg)/6,n_x/0.5,n_y/0.5,n_z/0.1]\)
+\([(T-mg)/4.8,n_x/0.5,n_y/0.5,n_z/0.1]\)
 from applied inputs after delay.
 Estimation-error units are m, m/s and m/s\(^2\).
 The estimated-feedback wind run reaches \(\windRms\) m RMS.

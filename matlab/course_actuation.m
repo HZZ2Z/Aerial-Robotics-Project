@@ -17,9 +17,14 @@ if P.use_Qapprox
 end
 
 % 2) 推力律：重力与垂直前馈加速度补偿 + 倾角余弦投影补偿（限幅分母防止接近 90 deg 奇异）
-T = (P.m*(P.g - ref(9)) + w(1))/max(cos(eta(1))*cos(eta(2)), 0.05);
+vertical = max(cos(eta(1))*cos(eta(2)), 0.05);
+T = (P.m*P.g + w(1))/vertical;
 % 3) 力矩律：将期望角加速度 eta_dd 通过精确运动学与科氏力项映射为机体力矩 n
-eta_dd = [ref(17:18); ref(12)] + P.J\w(2:4);
+eta_dd = P.J\w(2:4);
+if P.ff_wind
+    T = T - P.m*ref(9)/vertical;
+    eta_dd(1:2) = eta_dd(1:2) + ref(17:18);
+end
 n = P.J*(Q\(eta_dd - Qdot*omega)) + cross(omega, P.J*omega);
 
 % 4) 执行器物理饱和限幅

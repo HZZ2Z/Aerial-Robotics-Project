@@ -7,10 +7,13 @@ mdl = 'quad_arch';
 if bdIsLoaded(mdl), close_system(mdl, 0); end
 load_system(fullfile(kit, [mdl '.slx']));
 set_param(mdl, 'InitFcn', '');
+gnss = [mdl '/RTK GNSS'];
+assert(getSimulinkBlockHandle([gnss '/Standard GNSS noise']) ~= -1, ...
+    'Install the 27 November 2026 student kit, which has separate GNSS noise blocks.');
 
 chart(mdl, 'Controller/D law', [
-    "function [w_dot,z_dot] = d_law(meas,x,pvd_hat,ref,z,P)"
-    "[w_dot,z_dot] = course_d_law(meas,x,pvd_hat,ref,z,P);"
+    "function [w_dot,z_dot] = d_law(meas,x,xhat,ref,z,P)"
+    "[w_dot,z_dot] = course_d_law(meas,x,xhat,ref,z,P);"
     "end"]);
 chart(mdl, 'Controller/Thrust and torque laws', [
     "function [u,T,raw] = act_law(meas,x,ulin,ref,P)"
@@ -18,10 +21,9 @@ chart(mdl, 'Controller/Thrust and torque laws', [
     "T = u(1);"
     "end"]);
 chart(mdl, 'Kalman filter/Filter equation', [
-    "function [xh_dot,pvd_hat] = filter_eq(xh,T,meas,y,fix,P)"
-    "[xh_dot,pvd_hat] = course_filter(xh,T,meas,y,fix,P);"
+    "function xh_dot = filter_eq(xh,T,meas,y,fix,P)"
+    "xh_dot = course_filter(xh,T,meas,y,fix,P);"
     "end"]);
-gnss = [mdl '/RTK GNSS'];
 chart(mdl, 'RTK GNSS/Receiver', [
     "function [y,fix] = receiver(x,t,n,n_deg,P)"
     "if t < P.deg_t0 || t >= P.deg_t1"
@@ -39,10 +41,8 @@ chart(mdl, 'Quadrotor/Rigid-body model', [
 
 set_param([mdl '/AHRS + gyros/AHRS noise'], 'seed', 'P.seed_ahrs');
 set_param([mdl '/AHRS + gyros/Gyro noise'], 'seed', 'P.seed_gyro');
-set_param([gnss '/GNSS noise'], 'Name', 'RTK noise', 'seed', 'P.seed_gnss');
-add_block([gnss '/RTK noise'], [gnss '/Degraded GNSS noise'], ...
-    'Position', [80 210 120 250], 'Cov', 'P.r_gnss_deg''', 'seed', 'P.seed_gnss_deg');
-add_line(gnss, 'Degraded GNSS noise/1', 'Receiver/4', 'autorouting', 'on');
+set_param([gnss '/RTK noise'], 'seed', 'P.seed_gnss');
+set_param([gnss '/Standard GNSS noise'], 'seed', 'P.seed_gnss_deg');
 set_param([mdl '/Wind/White noise'], 'seed', 'P.seed_wind', ...
     'Cov', 'P.gust_on*2*P.gust_sd^2/P.gust_tau*[1 1 1]');
 
@@ -53,16 +53,11 @@ delete_line(mdl, 'Controller/1', 'Quadrotor/1');
 add_line(mdl, 'Controller/1', 'Actuator delay/1', 'autorouting', 'on');
 add_line(mdl, 'Actuator delay/1', 'Quadrotor/1', 'autorouting', 'on');
 
-kalman = [mdl '/Kalman filter'];
-add_block('simulink/Sinks/Out1', [kalman '/State estimate'], 'Port', '2', ...
-    'Position', [650 210 680 230]);
-add_line(kalman, 'Estimate/1', 'State estimate/1', 'autorouting', 'on');
-
 add_block('simulink/Signal Routing/Demux', [mdl '/Split estimate'], ...
     'Outputs', '[6 3]', 'Position', [740 520 755 560]);
 add_block('simulink/Sinks/Terminator', [mdl '/Discard position and velocity'], ...
     'Position', [780 515 805 535]);
-add_line(mdl, 'Kalman filter/2', 'Split estimate/1', 'autorouting', 'on');
+add_line(mdl, 'Kalman filter/1', 'Split estimate/1', 'autorouting', 'on');
 add_line(mdl, 'Split estimate/1', 'Discard position and velocity/1', 'autorouting', 'on');
 
 add_block('simulink/Continuous/State-Space', [mdl '/Smooth disturbance'], ...
@@ -85,7 +80,7 @@ add_line(mdl, 'Smooth disturbance/1', 'Reference feedforward/2', 'autorouting', 
 add_line(mdl, 'Reference feedforward/1', 'Controller/3', 'autorouting', 'on');
 
 src = {'Reference/1', 'Quadrotor/1', 'Wind/1', 'RTK GNSS/1', 'RTK GNSS/2', ...
-       'AHRS + gyros/1', 'Kalman filter/2', 'Controller/1', 'Actuator delay/1'};
+       'AHRS + gyros/1', 'Kalman filter/1', 'Controller/1', 'Actuator delay/1'};
 names = {'ref','state','wind','p_meas','fix','meas','kf','command','applied'};
 for k = 1:numel(names)
     log_signal(mdl, src{k}, names{k}, 1000, 40+38*k);

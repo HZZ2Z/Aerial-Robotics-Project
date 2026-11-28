@@ -1,7 +1,9 @@
 function sweep = tune_course_filter(P,K,core)
 %TUNE_COURSE_FILTER Compare nearby process scales on paired development trials.
 % R, the controller gain, solver, and each noise realization stay fixed.
-scales = [P.kf.qa P.kf.qd; 0.25 0.3; 1.0 0.3; 0.5 0.15; 0.5 0.6];
+qa = P.kf.qa;
+qd = P.kf.qd;
+scales = [qa qd; qa/2 qd; qa*2 qd; qa qd/2; qa qd*2];
 wind = core(strcmp({core.case_id},'est_wind'));
 outage = core(strcmp({core.case_id},'est_rtk_lost'));
 flags = struct('use_est',true,'use_Qapprox',false,'ff_wind',false);

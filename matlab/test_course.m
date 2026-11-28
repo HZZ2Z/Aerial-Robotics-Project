@@ -35,13 +35,15 @@ Q = euler_kin(a);
 h = 1e-6;
 assert(norm(Qphi-(euler_kin(a+[h;0;0])-euler_kin(a-[h;0;0]))/(2*h),inf)<1e-8);
 assert(norm(Qtheta-(euler_kin(a+[0;h;0])-euler_kin(a-[0;h;0]))/(2*h),inf)<1e-8);
-C = struct('use_kf',false,'use_Qapprox',false,'m',P.m, ...
+C = struct('use_kf',false,'use_Qapprox',false,'ff_wind',false,'m',P.m, ...
     'g',P.g,'J',P.J,'nmax',P.lqr.nmax,'Tmax',P.Tmax);
 w = [0;0.012;-0.014;0.006];
 r = zeros(18,1);
+r(9) = -1;
 r([17 18 12]) = [0.3;0.2;0.09];
 u = course_actuation([a;omega],[zeros(6,1);a;omega],w,r,C);
 actual = Qd*omega + Q*(P.J\(u(2:4)-cross(omega,P.J*omega)));
-assert(norm(actual-r([17 18 12])-P.J\w(2:4),inf) < 1e-10,'Exact torque mapping failed.');
+assert(norm(actual-P.J\w(2:4),inf) < 1e-10,'Exact torque mapping failed.');
+assert(abs(u(1)-P.m*P.g/(cos(a(1))*cos(a(2)))) < 1e-10,'Hover thrust mapping failed.');
 fprintf('Course reference, Euler partial derivatives and 16-state design passed.\n');
 end

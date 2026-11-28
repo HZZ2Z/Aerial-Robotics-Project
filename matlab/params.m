@@ -1,4 +1,4 @@
-function P = params()
+function P = params(tuning)
 %PARAMS All vehicle, sensor, wind, mission, controller and filter parameters.
 %   全局唯一参数配置源（Single Source of Truth）：统一管理四旋翼物理参数、
 %   风场模型、传感器噪声、任务轨迹、LQR 权重与卡尔曼滤波器超参数。
@@ -64,27 +64,36 @@ P.mis.t_hv  = 45;                  % 悬停积分验证实验总时长 [s]
 % --- 仿真求解器参数 ---
 P.sim.tfinal = P.mis.tup + 2*P.mis.thov + P.mis.laps*P.mis.T8 ...
              + P.mis.phase_ramp + P.mis.tland + P.mis.end_rest;  % 总仿真时长 62 s
-P.sim.dt     = 1e-3;                     % RK4 固定步长 [s]
+P.sim.dt     = 0.0025;                   % 新版模板的 RK4 固定步长 [s]
 
 % --- LQR 控制器参数（Bryson 法则最大允许误差尺度；R 矩阵乘以缩放系数 rho） ---
-P.lqr.ximax  = 0.5;            % 位置积分误差尺度 [m s]
-P.lqr.yaw_int_max = 20*pi/180; % 航向积分误差尺度 [rad s]
-P.lqr.eps_d  = 0.05;           % 脏微分器（近似微分）时间常数 [s]
-P.lqr.flight_rho = 10;         % 主飞行任务选用的 R 权重系数 rho
-P.lqr.emax   = 1.0;            % 位置误差尺度 [m]
-P.lqr.vmax   = 1.0;            % 速度误差尺度 [m/s]
-P.lqr.etamax = 20*pi/180;      % 姿态角误差尺度 [rad]
-P.lqr.wmax   = 1.0;            % 角速度误差尺度 [rad/s]
-P.lqr.dTmax  = 6;              % 推力偏差尺度 [N]
+P.lqr.ximax  = 0.3;            % 位置积分误差尺度 [m s]
+P.lqr.yaw_int_max = 0.2;       % 航向积分误差尺度 [rad s]
+P.lqr.eps_d  = 0.01;           % 脏微分器时间常数 [s]
+P.lqr.flight_rho = 1;          % 课件参考解
+P.lqr.emax   = [0.2 0.2 0.15];% 位置误差尺度 [m]
+P.lqr.vmax   = 0.5;            % 速度误差尺度 [m/s]
+P.lqr.etamax = [0.3 0.3 0.1];  % 姿态角误差尺度 [rad]
+P.lqr.wmax   = [1.5 1.5 0.5];  % 姿态角速率误差尺度 [rad/s]
+P.lqr.dTmax  = 4.8;            % 推力偏差尺度 [N]
+P.lqr.torque_weight_scale = [0.225 0.225 0.078]; % Bryson 尺度 [N m]
 P.lqr.nmax   = [0.5; 0.5; 0.1];% 三轴力矩极限 [N m]
 P.lqr.rhos   = [0.1 1 10];     % 课程要求对比的三组权重因子
 
 % --- 卡尔曼滤波器参数（用于 kf_design 调参） ---
 % 课程基线设计：9 状态随机游走扰动模型（rw9）+ RTK 状态硬切换增益
 P.kf.mode          = 'rw9';
-P.kf.qa            = 0.5;    % 速度通道过程噪声强度（建模/加速度误差）
-P.kf.qd            = 0.3;    % 扰动加速度随机游走过程噪声强度
+P.kf.qa            = 0.1;    % 速度通道过程噪声强度（建模/加速度误差）
+P.kf.qd            = 0.1;    % 扰动加速度随机游走过程噪声强度
 P.kf.qf            = 0.75;   % [扩展模式 ou_bias12] 阵风 OU 过程噪声强度
 P.kf.qs            = 0.2;    % [扩展模式 ou_bias12] 慢变偏置随机游走强度
 P.kf.reacq_blend_s = 0;      % 0 表示硬切换增益（课程基线默认）；>0 表示重捕平滑过渡时长 [s]
+if nargin > 0 && ~isempty(tuning)
+    validateattributes(tuning,{'numeric'},{'vector','numel',4,'real','finite','positive'});
+    assert(ismember(tuning(3),P.lqr.rhos),'Use a supported flight rho.');
+    P.kf.qa = tuning(1);
+    P.kf.qd = tuning(2);
+    P.lqr.flight_rho = tuning(3);
+    P.lqr.emax(3) = tuning(4);
+end
 end

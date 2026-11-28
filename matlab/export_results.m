@@ -70,6 +70,8 @@ macro(f,'poleBad','%.3f',max(J.hover_decay(1,:)));
 macro(f,'mismatchPoleGood','%.3f',max([S.hoverCases(2:end).rtk]));
 macro(f,'mismatchPoleBad','%.3f',max([S.hoverCases(2:end).degraded]));
 macro(f,'flightRho','%g',P.lqr.flight_rho);
+macro(f,'altitudeScale','%g',P.lqr.emax(3));
+macro(f,'solverStepMs','%g',1e3*P.sim.dt);
 macro(f,'dirtyEps','%.3f',P.lqr.eps_d);
 macro(f,'processA','%g',P.kf.qa);
 macro(f,'processD','%g',P.kf.qd);

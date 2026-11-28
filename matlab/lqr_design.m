@@ -5,10 +5,10 @@ function [A, B, Ks, cl] = lqr_design(P)
 [A, B] = lin_hover(P);
 
 % 1) 按 Bryson 法则构造对角权重矩阵 Q (16x16) 与 R (4x4)，并对 R 乘以缩放系数 rho
-sx  = [P.lqr.ximax*ones(1,3), P.lqr.yaw_int_max, P.lqr.emax*ones(1,3), P.lqr.vmax*ones(1,3), ...
-       P.lqr.etamax*ones(1,3), P.lqr.wmax*ones(1,3)];   % 各状态最大允许误差尺度
+sx  = [P.lqr.ximax*ones(1,3), P.lqr.yaw_int_max, P.lqr.emax, P.lqr.vmax*ones(1,3), ...
+       P.lqr.etamax, P.lqr.wmax];                      % 各状态最大允许误差尺度
 Q = diag(1 ./ sx.^2);
-ru = [P.lqr.dTmax, P.lqr.nmax'];                        % 各控制输入最大允许偏差尺度
+ru = [P.lqr.dTmax, P.lqr.torque_weight_scale];           % Bryson 尺度与物理限幅分开
 Ks = cell(1, numel(P.lqr.rhos));
 cl = struct('eig', {}, 'K', {}, 'step', {}, 'Q', {}, 'R', {});
 for i = 1:numel(P.lqr.rhos)

@@ -26,8 +26,11 @@ ax2 = nexttile(tl); grid on; hold on;
 plot(wind.ref(:,1), wind.ref(:,2), 'k--', 'LineWidth', 1);
 plot(wind.p(:,1), wind.p(:,2), 'b', 'LineWidth', 1);
 plot(wind.kf(:,1), wind.kf(:,2), 'r-.', 'LineWidth', 0.8);
-quiver(wind.ref(8000:1700:52000,1), wind.ref(8000:1700:52000,2), ...
-       cos(wind.ref(8000:1700:52000,10)), sin(wind.ref(8000:1700:52000,10)), 0.3, 'k');
+eightStart = S.P.mis.tup + S.P.mis.thov;
+eightDuration = S.P.mis.laps*S.P.mis.T8 + S.P.mis.phase_ramp;
+arrow = interp1(wind.t,1:numel(wind.t),eightStart:1.7:eightStart+eightDuration,'nearest');
+quiver(wind.ref(arrow,1), wind.ref(arrow,2), ...
+       cos(wind.ref(arrow,10)), sin(wind.ref(arrow,10)), 0.3, 'k');
 xlabel('x North [m]'); ylabel('y East [m]'); axis equal;
 title('top view (arrows: heading \psi^*)');
 savepdf(f, fgs, 'traj3d');
@@ -239,7 +242,8 @@ f = figure('Color', 'w', 'Position', [50 50 430 143]);
 plot(wind.t, vecnorm(wind.p - wind.ref(:,1:3), 2, 2), ...
      S.dt2.t, vecnorm(S.dt2.p - S.dt2.ref(:,1:3), 2, 2), 'LineWidth', 0.8); grid on;
 xlabel('t [s]'); ylabel('||e|| [m]');
-legend('dt = 1 ms', 'dt = 0.5 ms', 'Location', 'best');
+legend(sprintf('dt = %g ms',1e3*S.P.sim.dt), ...
+    sprintf('dt = %g ms',1e3*S.dt2.opts.dt), 'Location', 'best');
 title(sprintf('step-size sensitivity, same noise configuration (est. wind, seed %d)', S.T(ix('estimated','wind')).seed));
 savepdf(f, fgs, 'dt');
 

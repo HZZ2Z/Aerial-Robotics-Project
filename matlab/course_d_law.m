@@ -6,13 +6,11 @@ function [wd, zd] = course_d_law(meas, x, feedback, ref, z, P)
 if P.use_kf
     p = feedback(1:3);
     v = feedback(4:6);
-    pd = feedback(7:9);     % 滤波器内部给出的位置导数 xh_dot(1:3)
     eta = meas(1:3);
     omega = meas(4:6);
 else
     p = x(1:3);
     v = x(4:6);
-    pd = v;
     eta = x(7:9);
     omega = x(10:12);
 end
@@ -23,16 +21,21 @@ Rt = [c, s, 0; -s, c, 0; 0, 0, 1];
 rate = euler_kin(eta)*omega;                   % 欧拉角变化率 eta_dot = [phi_dot; theta_dot; psi_dot]
 e = Rt*(p - ref(1:3));                         % 航向系位置误差
 rotation = rate(3)*[-e(2); e(1); 0];           % 旋转坐标系导数附加项: -psi_dot * S(e3) * e
-de = Rt*(pd - ref(4:6)) - rotation;
-ev = Rt*(v - ref(4:6)) - rotation;
+de = Rt*(v - ref(4:6)) - rotation;
+e = min(max(e,-1),1);
+de = min(max(de,-2),2);
 
 % 3) 计算姿态角误差（对角度差做 [-pi, pi] 缠绕处理）与欧拉角速率误差
-etaerr = eta - [ref(13:14); ref(10)];
+etaerr = eta - [0;0;ref(10)];
 etaerr = atan2(sin(etaerr), cos(etaerr));
-dw = rate - [ref(15:16); ref(11)];
+dw = rate - [0;0;ref(11)];
+if P.ff_wind
+    etaerr(1:2) = etaerr(1:2) - ref(13:14);
+    dw(1:2) = dw(1:2) - ref(15:16);
+end
 
 % 4) 脏微分器（近似微分 s/(eps_d*s + 1)）估算加速度误差 e_ddot 与角加速度误差 eta_ddot
-zd = ([ev; dw] - z)/P.eps_d;
+zd = ([de; dw] - z)/P.eps_d;
 
 % 5) 速度算法积分器变化率: w_dot = -K_I*epsilon - K_e*e_dot - K_eta*eta_dot - K_edot*e_ddot - K_etadot*eta_ddot
 wd = -P.K(:,1:4)*[e; etaerr(3)] - P.K(:,5:7)*de ...
