@@ -2,9 +2,9 @@
 
 A MATLAB/Simulink implementation of a 62-second inspection flight with take-off, two figure-eight laps and landing. A 16-state integral LQR uses four limited actuator-input integrators and exact Euler-angle torque mapping. A nine-state Kalman filter uses RTK GNSS and measured attitude, with separate gains for normal and degraded GNSS.
 
-![Reference, true and estimated trajectory in wind](report/figs/traj3d.png)
+![Animated 3D simulation of the quadrotor flying its figure-eight mission in wind](results/full_20261129_035409/mission_anim.gif)
 
-[Simulation results and all figures](results/full_20261129_035409/README.md) | [IEEE report](report/main.pdf) | [3D animation](results/full_20261129_035409/mission_anim.mp4) | [Experiment metrics](results/full_20261129_035409/metrics.json)
+[Simulation results and all figures](results/full_20261129_035409/README.md) | [IEEE report](report/main.pdf) | [3D animation (MP4)](results/full_20261129_035409/mission_anim.mp4) | [Experiment metrics](results/full_20261129_035409/metrics.json)
 
 ## Results
 
