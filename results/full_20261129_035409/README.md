@@ -2,7 +2,7 @@
 
 Batch `full_20261129_035409` used MATLAB R2025b, fixed-step RK4 at 1 ms and development seed 1729. The 62 s mission includes take-off, two figure-eight laps and landing.
 
-[Full metrics and configuration](metrics.json) · [3D mission animation](mission_anim.mp4) · [IEEE report](../../report/main.pdf)
+[Full metrics and configuration](metrics.json) · [3D mission animation](mission_anim.mp4) · [IEEE report](https://github.com/HZZ2Z/Aerial-Robotics-Project/blob/acaac8eb56ade4bc95d915341abf2ec205bee6db/report/main.pdf)
 
 ## Core cases
 
@@ -23,23 +23,23 @@ All 10 cases met the thrust, torque and 0.61 rad tilt limits. The highest applie
 
 CSV position columns use north, east and down coordinates. GNSS statuses are `1` for an RTK fix and `0` for degraded GNSS. The torque columns are applied body-axis torques.
 
-![Reference, true and estimated trajectory with mean wind and gusts](../../report/figs/traj3d.png)
+![Reference, true and estimated trajectory with mean wind and gusts](https://raw.githubusercontent.com/HZZ2Z/Aerial-Robotics-Project/acaac8eb56ade4bc95d915341abf2ec205bee6db/report/figs/traj3d.png)
 
-![Tracking and estimation errors around the RTK degradation interval](../../report/figs/rtk_outage.png)
+![Tracking and estimation errors around the RTK degradation interval](https://raw.githubusercontent.com/HZZ2Z/Aerial-Robotics-Project/acaac8eb56ade4bc95d915341abf2ec205bee6db/report/figs/rtk_outage.png)
 
 ## Controller and estimator comparisons
 
 | Experiment | Result | Figure |
 | --- | --- | --- |
-| LQR weight, ideal feedback in wind | ρ=0.1 gives 0.078 m, ρ=1 gives 0.083 m, ρ=10 gives 0.102 m RMS tracking error | [Flight metrics](../../report/figs/rho.png) · [Step responses](../../report/figs/lqr.png) |
-| Integral action | Constant-wind hover offset 0.0000 m with integration and 0.1128 m without | [Hover comparison](../../report/figs/hover_int.png) |
-| Exact Euler mapping and small-angle approximation | 0.066 and 0.065 m RMS on the dedicated maneuver | [Euler mapping](../../report/figs/qcompare.png) |
-| Disturbance feedforward | 0.114 m RMS with feedforward and 0.119 m without | [Feedforward comparison](../../report/figs/ff.png) |
-| Complete GNSS loss | Position-estimation drift at the end of loss was 0.15 m for 1 s and 1.81 m for 5 s. The 5 s bonus trial reached 43.4° peak tilt. | [GNSS loss](../../report/figs/nofix.png) |
-| Time step | Wind RMS was 0.119 m at 1 ms and 0.119 m at 0.5 ms | [Step-size comparison](../../report/figs/dt.png) |
-| Five held-out seeds | RMS ranges were 0.107–0.127 m in wind and 0.137–0.194 m with RTK degradation | [Holdout results](../../report/figs/holdout.png) |
+| LQR weight, ideal feedback in wind | ρ=0.1 gives 0.078 m, ρ=1 gives 0.083 m, ρ=10 gives 0.102 m RMS tracking error | [Flight metrics](https://github.com/HZZ2Z/Aerial-Robotics-Project/blob/acaac8eb56ade4bc95d915341abf2ec205bee6db/report/figs/rho.png) · [Step responses](https://github.com/HZZ2Z/Aerial-Robotics-Project/blob/acaac8eb56ade4bc95d915341abf2ec205bee6db/report/figs/lqr.png) |
+| Integral action | Constant-wind hover offset 0.0000 m with integration and 0.1128 m without | [Hover comparison](https://github.com/HZZ2Z/Aerial-Robotics-Project/blob/acaac8eb56ade4bc95d915341abf2ec205bee6db/report/figs/hover_int.png) |
+| Exact Euler mapping and small-angle approximation | 0.066 and 0.065 m RMS on the dedicated maneuver | [Euler mapping](https://github.com/HZZ2Z/Aerial-Robotics-Project/blob/acaac8eb56ade4bc95d915341abf2ec205bee6db/report/figs/qcompare.png) |
+| Disturbance feedforward | 0.114 m RMS with feedforward and 0.119 m without | [Feedforward comparison](https://github.com/HZZ2Z/Aerial-Robotics-Project/blob/acaac8eb56ade4bc95d915341abf2ec205bee6db/report/figs/ff.png) |
+| Complete GNSS loss | Position-estimation drift at the end of loss was 0.15 m for 1 s and 1.81 m for 5 s. The 5 s bonus trial reached 43.4° peak tilt. | [GNSS loss](https://github.com/HZZ2Z/Aerial-Robotics-Project/blob/acaac8eb56ade4bc95d915341abf2ec205bee6db/report/figs/nofix.png) |
+| Time step | Wind RMS was 0.119 m at 1 ms and 0.119 m at 0.5 ms | [Step-size comparison](https://github.com/HZZ2Z/Aerial-Robotics-Project/blob/acaac8eb56ade4bc95d915341abf2ec205bee6db/report/figs/dt.png) |
+| Five held-out seeds | RMS ranges were 0.107–0.127 m in wind and 0.137–0.194 m with RTK degradation | [Holdout results](https://github.com/HZZ2Z/Aerial-Robotics-Project/blob/acaac8eb56ade4bc95d915341abf2ec205bee6db/report/figs/holdout.png) |
 
-Additional signals are plotted in the [mission overview](../../report/figs/mission_wind.png), [tracking error](../../report/figs/pos_err.png), [attitude](../../report/figs/attitude.png), [applied inputs](../../report/figs/commands.png), [wind](../../report/figs/wind.png), [disturbance estimate](../../report/figs/dhat.png) and [estimation error](../../report/figs/est_err.png).
+Additional signals are plotted in the [mission overview](https://github.com/HZZ2Z/Aerial-Robotics-Project/blob/acaac8eb56ade4bc95d915341abf2ec205bee6db/report/figs/mission_wind.png), [tracking error](https://github.com/HZZ2Z/Aerial-Robotics-Project/blob/acaac8eb56ade4bc95d915341abf2ec205bee6db/report/figs/pos_err.png), [attitude](https://github.com/HZZ2Z/Aerial-Robotics-Project/blob/acaac8eb56ade4bc95d915341abf2ec205bee6db/report/figs/attitude.png), [applied inputs](https://github.com/HZZ2Z/Aerial-Robotics-Project/blob/acaac8eb56ade4bc95d915341abf2ec205bee6db/report/figs/commands.png), [wind](https://github.com/HZZ2Z/Aerial-Robotics-Project/blob/acaac8eb56ade4bc95d915341abf2ec205bee6db/report/figs/wind.png), [disturbance estimate](https://github.com/HZZ2Z/Aerial-Robotics-Project/blob/acaac8eb56ade4bc95d915341abf2ec205bee6db/report/figs/dhat.png) and [estimation error](https://github.com/HZZ2Z/Aerial-Robotics-Project/blob/acaac8eb56ade4bc95d915341abf2ec205bee6db/report/figs/est_err.png).
 
 ### Coupled hover stability
 
@@ -68,4 +68,4 @@ The paired runs reuse wind and sensor seeds. The flight configuration uses `qa =
 
 ## Reproduce the data
 
-With the MATLAB toolboxes and instructor template listed in the [project README](../../README.md), run `main('full')` from the repository root. Each invocation creates a new batch folder. It writes solver-resolution data in `batch.mat`, `scenarios.mat` and the per-run `run.mat` files, plus the JSON, 5 Hz CSV traces, animation, and report inputs.
+With the MATLAB toolboxes and instructor template listed in the [project README](https://github.com/HZZ2Z/Aerial-Robotics-Project/blob/acaac8eb56ade4bc95d915341abf2ec205bee6db/README.md), run `main('full')` from the repository root. Each invocation creates a new batch folder. It writes solver-resolution data in `batch.mat`, `scenarios.mat` and the per-run `run.mat` files, plus the JSON, 5 Hz CSV traces, animation, and report inputs.

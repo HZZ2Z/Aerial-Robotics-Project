@@ -1,6 +1,7 @@
 \documentclass[conference]{IEEEtran}
 \usepackage{amsmath,amssymb,graphicx,booktabs,tikz}
 \DeclareFontShape{OMX}{cmex}{m}{n}{<-> cmex10}{}
+\usepackage[hidelinks]{hyperref}
 \usetikzlibrary{arrows.meta,positioning}
 \input{metrics_macros.tex}
 \providecommand{\altitudeScale}{0.15}
@@ -12,7 +13,7 @@
 \tikzset{box/.style={draw,align=center,minimum height=7mm,inner sep=3pt,font=\scriptsize},arr/.style={-{Latex[length=1.6mm]}}}
 \begin{document}
 \title{Trajectory Tracking of a Quadrotor in Wind\\Sixteen-State LQR and RTK Kalman Navigation}
-\author{\IEEEauthorblockN{Aerial Robotics Project 2026}
+\author{\IEEEauthorblockN{Wang Zihe (mc63588) and Sun Shihao (mc65245)}
 \IEEEauthorblockA{Aerial Robotics (MSc), Project 2026\\Prof. C. Silvestre}}
 \maketitle
 \begin{abstract}
@@ -336,6 +337,7 @@ tilt and control effort. The effort is the RMS norm of
 \([(T-mg)/4.8,n_x/0.5,n_y/0.5,n_z/0.1]\)
 from applied inputs after delay.
 Estimation-error units are m, m/s and m/s\(^2\).
+In ideal-state runs the filter is logged while the controller uses the true state.
 The estimated-feedback wind run reaches \(\windRms\) m RMS.
 The degraded-fix RMS and peak are \(\rtkRms\) and \(\rtkPeak\) m.
 Peak tilt across the ten core runs is \(\maxTilt^\circ\).
@@ -450,6 +452,9 @@ model uncertainty under common error and effort measures.
 The hover ablation measures integral action, while covariance
 propagation quantifies the change in uncertainty during fix
 loss and supports three-dimensional replay.
+
+\smallskip\noindent\textit{Code and simulation results}\\
+\href{https://github.com/HZZ2Z/Aerial-Robotics-Project}{\nolinkurl{github.com/HZZ2Z/Aerial-Robotics-Project}}.
 
 \begin{thebibliography}{9}
 \bibitem{kaminer} I. Kaminer, A. M. Pascoal, P. P. Khargonekar, and

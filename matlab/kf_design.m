@@ -33,7 +33,7 @@ switch P.kf.mode
         error('kf_design: unknown P.kf.mode %s', P.kf.mode);
 end
 
-% 能观性检验：仅位置观测时满秩（完全可观），仅速度观测时降秩（位置与扰动不可观）
+% In the nine-state model, velocity alone leaves the three absolute positions unobservable.
 Opos = [C; C*A; C*A^2; C*A^3];
 rpos = rank(Opos);
 Cvel = [zeros(3) eye(3) zeros(3, nx-6)];

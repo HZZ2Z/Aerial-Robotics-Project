@@ -105,8 +105,7 @@ fprintf(f,'\\begin{tabular}{llrrrrrr}\\toprule\n');
 fprintf(f,'Feedback & Case & RMS (m) & Max (m) & Hover (m) & Est. $p/v/d$ RMS & Tilt (deg) & Effort \\\\\\midrule\n');
 for c = J.core
     a = c.metrics;
-    est = '--';
-    if strcmp(c.feedback,'estimated'), est = sprintf('%.3f/%.2f/%.2f',a.est_rms); end
+    est = sprintf('%.3f/%.2f/%.2f',a.est_rms);
     label = strrep(c.case,'_',' ');
     fprintf(f,'%s & %s & %.3f & %.3f & %.3f & %s & %.1f & %.3f \\\\\n', ...
         c.feedback,label,a.pos_rms,a.pos_max,a.hov_off_norm,est,a.tilt_max*180/pi,a.effort_rms);

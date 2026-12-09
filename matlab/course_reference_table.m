@@ -1,5 +1,8 @@
 function REF = course_reference_table(P, dt, tfinal)
-%COURSE_REFERENCE_TABLE 在每个 RK4 半步长 (dt/2) 处预采样参考轨迹，供 Simulink From Workspace 模块查表。
+%COURSE_REFERENCE_TABLE Sample the reference at half-step intervals for RK4.
+%   Column 1 is time. Simulink passes the other 18 columns to the controller:
+%   p(3), v(3), a(3), yaw/rate/acceleration(3), and roll/pitch with their
+%   first and second derivatives (6). The baseline uses level roll and pitch.
 persistent cacheKey cacheRef
 h = dt/2;
 if strcmp(P.mis.mode, 'mission')

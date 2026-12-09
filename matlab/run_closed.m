@@ -13,9 +13,9 @@ in = Simulink.SimulationInput(mdl);
 in = in.setVariable('P',C).setVariable('REF',REF);
 so = sim(in);
 
-% 1) 提取 Simulink 记录的各路时序信号
 x = so.log_state.Data;
 meas = so.log_meas.Data;
+% Keep pre-limit, commanded and delayed inputs separate for the effort metrics.
 out = struct('t',so.log_state.Time,'ref',so.log_ref.Data, ...
     'p',x(:,1:3),'v',x(:,4:6),'eta',x(:,7:9),'omega',x(:,10:12), ...
     'vw',so.log_wind.Data,'fix',so.log_fix.Data,'p_meas',so.log_p_meas.Data, ...
@@ -29,7 +29,8 @@ out.u_delayed = out.Tn;
 out.R = rotation_rows(out.eta);
 Rmeas = rotation_rows(out.eta_meas);
 
-% 2) 分解物理扰动真值: d_model = a_true - ua_ideal（含风阻、质量误差与执行器延迟）
+% Separate physical drag from the residual seen by an observer using nominal mass
+% and the commanded thrust. With an actuator delay the applied thrust can differ.
 out.d_wind = -C.kd_true/C.m_true*(out.v-out.vw);
 ge3 = [0 0 P.g];
 out.a_true = -out.Tn(:,1)/C.m_true.*out.R(:,7:9) + ge3 + out.d_wind;
@@ -40,20 +41,17 @@ out.d_input_noise = out.ua_ideal-out.ua_meas;
 out.d_effective = out.a_true-out.ua_meas;
 out.resid = max(abs(out.d_effective-out.d_model-out.d_input_noise),[],'all');
 
-% 3) 校验仿真完整性与执行器物理饱和约束
 assert(all(isfinite(x),'all') && all(isfinite(out.kf),'all') && ...
     abs(out.t(end)-o.tfinal) < o.dt/2, 'Simulation produced an incomplete or invalid log.');
 assert(all(out.Tn(:,1) >= -1e-9 & out.Tn(:,1) <= P.Tmax+1e-9) && ...
     all(abs(out.Tn(:,2:4)) <= P.lqr.nmax'+1e-9,'all'), 'Applied actuator limit violated.');
 
-% 4) 若启用估计反馈，离线传播误差协方差 P9(t) 用于 +/-3sigma 与 NEES 检验
 if F.use_est
     out.P_out = propagate_covariance(out,M);
 else
     out.P_out = [];
 end
 
-% 5) 按批次目录保存单次运行结果
 if ~isempty(o.execution_id)
     d = fullfile(root,'results',o.execution_id,o.case_id);
     if ~isfolder(d), mkdir(d); end

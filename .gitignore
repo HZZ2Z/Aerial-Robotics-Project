@@ -37,7 +37,7 @@ AerialRobotics_2026_code.zip
 # (.auto/ is excluded from experiment commits via the plugin's pathspec;
 #  ignoring .auto/ itself breaks `git add -A -- . :(exclude).auto`)
 autoresearch-dashboard.html
-.auto/bench_last.txt
+.auto/
 
 # --- recursive mat ignore + large diagnostic dirs (dir-level so git skips traversal) ---
 results/**/*.mat

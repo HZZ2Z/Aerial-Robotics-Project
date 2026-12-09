@@ -1,7 +1,7 @@
 function P = params(tuning)
-%PARAMS All vehicle, sensor, wind, mission, controller and filter parameters.
-%   全局唯一参数配置源（Single Source of Truth）：统一管理四旋翼物理参数、
-%   风场模型、传感器噪声、任务轨迹、LQR 权重与卡尔曼滤波器超参数。
+%PARAMS Nominal vehicle, sensor noise and controller design settings.
+%   The full mission reference comes from student_kit/mission_reference.m.
+%   main supplies the flight tuning. Calling params() returns the course baseline.
 
 % --- 四旋翼物理参数（对应课程任务书表格） ---
 P.m   = 1.2;                       % 整机质量 [kg]
