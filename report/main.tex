@@ -1,17 +1,18 @@
 \documentclass[conference]{IEEEtran}
-\usepackage{amsmath,amssymb,graphicx,booktabs,tikz}
+\usepackage{amsmath,amssymb,graphicx,booktabs}
 \DeclareFontShape{OMX}{cmex}{m}{n}{<-> cmex10}{}
 \usepackage[hidelinks]{hyperref}
-\usetikzlibrary{arrows.meta,positioning}
 \input{metrics_macros.tex}
 \providecommand{\altitudeScale}{0.15}
 \providecommand{\solverStepMs}{2.5}
 \newcommand{\e}{\mathbf e_3}
 \newcommand{\rr}{\mathbb R}
-\newcommand{\pfig}[2]{\begin{figure}[!ht]\centering
+\newcommand{\pfig}[2]{\begin{figure}[!htb]\centering
   \includegraphics[width=\columnwidth]{figs/#1.pdf}\caption{#2}\end{figure}}
-\tikzset{box/.style={draw,align=center,minimum height=7mm,inner sep=3pt,font=\scriptsize},arr/.style={-{Latex[length=1.6mm]}}}
 \begin{document}
+\raggedbottom
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
 \title{Trajectory Tracking of a Quadrotor in Wind\\Sixteen-State LQR and RTK Kalman Navigation}
 \author{\IEEEauthorblockN{Wang Zihe (mc63588) and Sun Shihao (mc65245)}
 \IEEEauthorblockA{Aerial Robotics (MSc), Project 2026\\Prof. C. Silvestre}}
@@ -44,7 +45,9 @@ The vehicle tracks a prescribed path while navigating with inertial
 attitude and RTK GNSS. The implementation follows the supplied
 Simulink architecture and the velocity algorithm of Kaminer
 \emph{et al.} \cite{kaminer}. Ideal-state runs provide matched
-comparisons with estimated feedback.
+comparisons with estimated feedback. Figure~\ref{fig:model} shows
+where the actuator delay enters the loop and which thrust signal
+drives the estimator.
 
 The inertial frame is North, East, Down (NED).
 \(R(\eta)\) maps body to inertial coordinates with ZYX Euler
@@ -52,6 +55,16 @@ angles \(\eta=[\phi,\theta,\psi]^\top\) and body rates \(\omega\).
 \(\e=[0,0,1]^\top\) and \(S(a)b=a\times b\).
 Stars, hats and the subscript \(\mathrm{ff}\) indicate reference,
 estimate and feed-forward quantities. Units are SI.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.98\textwidth,trim={9bp 48bp 10bp 46bp},clip]{figs/simulink_top.pdf}
+\caption{Closed-loop Simulink model used for the flight trials. The controller sends
+thrust and torque through the actuator delay to the quadrotor. A separate branch sends
+commanded thrust directly to the Kalman filter. The RTK GNSS and AHRS/gyro blocks
+supply the measurements. The state estimate returns to the controller.}
+\label{fig:model}
+\end{figure*}
 
 \section{Problem Statement}
 \subsection{Nonlinear vehicle and wind}
@@ -72,7 +85,7 @@ The mean wind is present from \(t=15\) s. Sensors add
 band-limited noise to continuous truth, with spectral
 intensity \(r=\sigma^2\Delta t\).
 
-\begin{table}[!ht]
+\begin{table}[!htb]
 \centering
 \caption{Vehicle, disturbance and sensor parameters.}
 \footnotesize
@@ -102,7 +115,6 @@ Position is \(C^2\) at the joins and the velocity and acceleration
 are analytic derivatives. Reference channels are sampled at
 half the RK4 step so each stage reads an exact table sample.
 
-\clearpage
 \subsection{Hover linearization}
 Let \(e=R_z(\psi)^\top(p-p^\ast)\),
 \(\tilde\eta=\eta-[0,0,\psi^\ast]^\top\) with wrapped heading,
@@ -111,6 +123,7 @@ The 10 November project statement augments the twelve flight
 states with three position integrals and one heading integral.
 The state is \(x=[\xi;e;\dot e;\tilde\eta;\dot{\tilde\eta}]
 \in\rr^{16}\) and \(u_\ell=[\delta T;n_\ell]\).
+\par\begin{samepage}
 Let \(E\) select \([e;\tilde\psi]\) from the final 12 states
 and \(G=gS(\e)\). The hover equations are
 \begin{align}
@@ -121,11 +134,21 @@ B_h&=\begin{bmatrix}0&0\\-\e/m&0\\0&0\\0&J^{-1}\end{bmatrix},\\
 A&=\begin{bmatrix}0&E\\0&A_h\end{bmatrix},&
 B&=\begin{bmatrix}0\\B_h\end{bmatrix}.
 \end{align}
+\end{samepage}
 The design treats drag as a disturbance. Including its velocity
 Jacobian recovers the nonlinear hover Jacobian. The
 controllability rank is \(16\).
 
 \section{Controller Design}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.91\textwidth,trim={40bp 110bp 42bp 105bp},clip]{figs/simulink_controller.pdf}
+\caption{Simulink controller subsystem. The D law drives the four limited input
+integrators. The thrust and torque laws convert their outputs to the command sent
+to the actuator delay. The lower feedback path integrates the derivative-filter
+state and returns it to the D law.}
+\label{fig:controller}
+\end{figure*}
 \subsection{Exact angular dynamics}
 From \(R^\top\dot R=S(\omega)\), using \(R=R_zR_yR_x\),
 the mapping from Euler rates to body rates is
@@ -200,25 +223,11 @@ With finite \(\varepsilon_d\), \(z\) replaces \(\chi\)
 in the identity, so the implemented poles include these
 six additional dynamics.
 
-\begin{figure}[!ht]
-\centering
-\begin{tikzpicture}[node distance=5mm]
-\node[box] (d) {D law\\errors and rates};
-\node[box,right=of d] (i) {\(\int_{\rm lim}\)\\four inputs};
-\node[box,right=of i] (a) {Thrust and\\exact torque};
-\node[box,below=of d] (z) {\(\int\dot z\,dt\)\\derivative filter};
-\draw[arr] (d)--node[above,font=\scriptsize]{\(\dot w\)}(i);
-\draw[arr] (i)--node[above,font=\scriptsize]{\(w\)}(a);
-\draw[arr] ([xshift=-1mm]d.south)--([xshift=-1mm]z.north);
-\draw[arr] ([xshift=1mm]z.north)--([xshift=1mm]d.south);
-\end{tikzpicture}
-\caption{Controller subsystem. The force laws also receive
-attitude and rates.}
-\end{figure}
+Figure~\ref{fig:controller} shows the forward path through \(w\) and the feedback path through \(z\).
+
 \pfig{lqr}{LQR pole locations, selected gain magnitude and normalized
 step recovery.}
 
-\clearpage
 \section{Estimator Design}
 \subsection{Nine-state observer}
 The filter predicts \(\ddot p=u_a+d\) with
@@ -245,14 +254,13 @@ The status flag selects the healthy or degraded gain.
 Complete GNSS loss disables correction.
 The integrated estimates supply \(\hat p\) and \(\hat v\) to the controller.
 
-\begin{table}[!ht]
+\begin{table}[!htb]
 \centering
 \caption{Flight gain entries. \(K\) indices follow the state order
 of Section II. Each filter triplet corresponds to one GNSS axis.}
 \resizebox{\columnwidth}{!}{\input{gains_table.tex}}
 \end{table}
 
-\newpage
 \subsection{Covariance propagation}
 With \(D_f=A_f-LC_f\), the predicted error covariance is
 \begin{equation}
@@ -294,24 +302,7 @@ The uncoupled bonus smoother contributes stable poles at
 These local tests use zero delay. Nonlinear trials cover delay,
 switching and actuator limits.
 
-\begin{figure}[!ht]
-\centering
-\begin{tikzpicture}[node distance=6mm]
-\node[box] (r) {Reference\\table};
-\node[box,right=of r] (c) {D controller};
-\node[box,right=of c] (p) {Delay and\\quadrotor};
-\node[box,below=of p] (s) {AHRS, gyros\\GNSS + fix};
-\node[box,below=of c] (k) {Kalman\\filter};
-\draw[arr] (r)--(c);\draw[arr] (c)--node[above,font=\scriptsize]{\(T,n\)}(p);
-\draw[arr] (p)--(s);\draw[arr] (s)--(k);\draw[arr] (k)--(c);
-\draw[arr] (s.north west)--(c.south east);
-\draw[arr] (c.south west) -- ++(-2mm,-1mm) |- node[below,font=\scriptsize]{\(T\)} (k.west);
-\end{tikzpicture}
-\caption{Output-feedback loop. The wind acts on the plant.
-The controller also accepts ideal-state feedback.}
-\end{figure}
 
-\clearpage
 \section{Simulation Setup and Results}
 \subsection{Core conditions and metrics}
 The \(62\) s mission uses a \texttt{From Workspace} table,
@@ -344,7 +335,7 @@ Peak tilt across the ten core runs is \(\maxTilt^\circ\).
 The 3D animation includes the two vehicle arms, heading, three
 trajectories and the horizontal one-sigma covariance ellipse.
 
-\begin{table}[!ht]
+\begin{table}[!htb]
 \centering
 \caption{Paired ideal and estimated mission results.}
 \resizebox{\columnwidth}{!}{\input{metrics_table.tex}}
@@ -368,8 +359,7 @@ with integral action and \(\hoverOff\) m without it.
 At a feasible unsaturated stationary equilibrium the integral
 gain enforces \(\epsilon=0\).
 
-\clearpage
-\begin{table}[!ht]
+\begin{table}[!htb]
 \centering
 \caption{Mission weight sweep and normalized step recovery.
 Time is in s and overshoot is in percent.}
@@ -418,7 +408,8 @@ uncertainty through five seconds of RTK degradation.}
 \pfig{dhat}{Estimated disturbance, model acceleration residual
 and physical wind drag.}
 
-\clearpage
+\pfig{holdout}{Independent wind and degraded-fix validation seeds.}
+
 \subsection{Bonus trials}
 \emph{Disturbance feed-forward.} A unity-DC third-order
 smoother filters \(\hat d\). Subtracting the result from the
@@ -427,6 +418,8 @@ feed-forward and its derivatives in the heading frame.
 On the paired estimated-wind run the RMS is \(\ffOn\) m
 with feed-forward and \(\ffOff\) m with integral control alone.
 The experiment metrics also record effort and tilt.
+
+\pfig{ff}{Paired wind disturbance feed-forward test.}
 
 \emph{Complete GNSS outage.} The estimator predicts without
 measurement correction for 1 s and 5 s. The last outage
@@ -439,10 +432,9 @@ optical flow with altitude sensing would provide an independent
 horizontal velocity update. Range or barometric altitude
 would also constrain vertical drift.
 
-\pfig{ff}{Paired wind disturbance feed-forward test.}
 \pfig{nofix}{Complete GNSS outages and recovery through landing.}
-\pfig{holdout}{Independent wind and degraded-fix validation seeds.}
 
+\begin{samepage}
 \section{Conclusions}
 A 16-state hover LQR yields a velocity-form controller with
 four limited actuator-input integrators. The coupled hover
@@ -451,7 +443,8 @@ Nonlinear trials compare wind, sensor degradation and delayed
 model uncertainty under common error and effort measures.
 The hover ablation measures integral action, while covariance
 propagation quantifies the change in uncertainty during fix
-loss and supports three-dimensional replay.
+loss and supports three-dimensional replay.\par
+\end{samepage}
 
 \smallskip\noindent\textit{Code and simulation results}\\
 \href{https://github.com/HZZ2Z/Aerial-Robotics-Project}{\nolinkurl{github.com/HZZ2Z/Aerial-Robotics-Project}}.

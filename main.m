@@ -56,6 +56,16 @@ S = struct('eid',batchId,'P',P,'Ks',{gains},'cl',design,'mdl',filter,'T',cases, 
 save(fullfile(root,'results',batchId,'batch.mat'),'S','-v7.3');
 export_results(S);
 make_figures(S);
+% Open each diagram so Simulink renders its block icons and signal labels.
+diagramFolder = fullfile(root,'report','figs');
+systems = {'quad_arch','quad_arch/Controller'};
+diagramFiles = {'simulink_top.pdf','simulink_controller.pdf'};
+for i = 1:numel(systems)
+    open_system(systems{i});
+    set_param(systems{i},'ZoomFactor','FitSystem');
+    drawnow;
+    print(['-s' systems{i}],'-dpdf','-bestfit',fullfile(diagramFolder,diagramFiles{i}));
+end
 animate_mission(feedforward.off,P,fullfile(batchId,'mission_anim.mp4'));
 fprintf('FULL DONE in %.1f min (batch %s)\n',toc(started)/60,batchId);
 end
