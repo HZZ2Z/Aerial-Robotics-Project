@@ -43,7 +43,7 @@ feed-forward and the drift during complete GNSS loss.
 The inspection mission couples thrust, attitude and translation.
 The vehicle tracks a prescribed path while navigating with inertial
 attitude and RTK GNSS. The implementation follows the supplied
-Simulink architecture and the velocity algorithm of Kaminer
+Simulink architecture~\cite{course} and the velocity algorithm of Kaminer
 \emph{et al.} \cite{kaminer}. Ideal-state runs provide matched
 comparisons with estimated feedback. Figure~\ref{fig:model} shows
 where the actuator delay enters the loop and which thrust signal
@@ -78,9 +78,10 @@ J\dot\omega&=n-\omega\times J\omega .
 \end{align}
 Thrust acts along \(-R\e\). The true tilt is
 \(\gamma=\arccos(\cos\phi\cos\theta)\) and its limit is
-\(0.61\) rad. Each gust satisfies
-\(\dot\nu=-\nu/\tau+q\), with white-noise spectral intensity
-\(2\sigma^2/\tau\) \cite{jazwinski}.
+\(0.61\) rad. The specified gust model~\cite{course} is
+\(\dot\nu=-\nu/\tau+q\). At stationarity the variance balance
+\(0=-2\sigma^2/\tau+S_q\) gives the white-noise intensity
+\(S_q=2\sigma^2/\tau\)~\cite[ch.~4]{jazwinski}.
 The mean wind is present from \(t=15\) s. Sensors add
 band-limited noise to continuous truth, with spectral
 intensity \(r=\sigma^2\Delta t\).
@@ -245,7 +246,7 @@ offsets unobservable. The correction uses
 \dot{\hat x}_f=A_f\hat x_f+B_fu_a+L(y-C_f\hat x_f).
 \end{equation}
 The Riccati gain is \(L=P_\infty C_f^\top R_f^{-1}\)
-\cite{kalman}. The process intensity is
+\cite{kalmanbucy}. The process intensity is
 \(Q_f=\mathrm{diag}(0_3,q_a^2 I_3,q_d^2 I_3)\), with
 \(q_a=\processA,\ q_d=\processD\). The hardware noise fixes
 \(R_g=\mathrm{diag}(8,8,32)10^{-6}\) and
@@ -450,16 +451,20 @@ loss and supports three-dimensional replay.\par
 \href{https://github.com/HZZ2Z/Aerial-Robotics-Project}{\nolinkurl{github.com/HZZ2Z/Aerial-Robotics-Project}}.
 
 \begin{thebibliography}{9}
+\bibitem{course} University of Macau, ``Trajectory tracking of a quadrotor in wind:
+LQR control and Kalman filter based navigation,'' EMEN7103 Aerial Robotics
+project statement, Nov. 10, 2026.
 \bibitem{kaminer} I. Kaminer, A. M. Pascoal, P. P. Khargonekar, and
-E. E. Coleman, A velocity algorithm for the implementation of
-gain-scheduled controllers, \emph{Automatica}, vol. 31, no. 8,
+E. E. Coleman, ``\href{https://doi.org/10.1016/0005-1098(95)00026-S}{A velocity algorithm for the implementation of
+gain-scheduled controllers},'' \emph{Automatica}, vol. 31, no. 8,
 pp. 1185--1191, 1995.
-\bibitem{anderson} B. D. O. Anderson and J. B. Moore,
-\emph{Optimal Control: Linear Quadratic Methods}. Dover, 2007.
-\bibitem{kalman} R. E. Kalman, A new approach to linear filtering
-and prediction problems, \emph{J. Basic Eng.}, vol. 82, no. 1,
-pp. 35--45, 1960.
 \bibitem{jazwinski} A. H. Jazwinski, \emph{Stochastic Processes and
-Filtering Theory}. Academic Press, 1970.
+Filtering Theory}. New York, NY, USA: Academic Press, 1970.
+\bibitem{anderson} B. D. O. Anderson and J. B. Moore,
+\emph{Optimal Control: Linear Quadratic Methods}, augmented ed.
+Mineola, NY, USA: Dover, 2007.
+\bibitem{kalmanbucy} R. E. Kalman and R. S. Bucy,
+``\href{https://doi.org/10.1115/1.3658902}{New results in linear filtering and prediction theory},''
+\emph{J. Basic Eng.}, vol. 83, no. 1, pp. 95--108, 1961.
 \end{thebibliography}
 \end{document}
